@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent 工作台</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar" aria-label="会话管理">
+    <a class="brand" href="/">Agent <span>工作台</span></a>
+    <button id="new-session" class="primary">新建会话</button>
+    <div class="section-heading"><h2>历史会话</h2><button id="refresh-sessions" class="text-button">刷新</button></div>
+    <p id="session-error" class="error" role="alert" hidden></p>
+    <nav id="sessions" aria-label="历史会话列表"></nav>
+    <button id="more-sessions" class="secondary" hidden>加载更多会话</button>
+    <div class="sidebar-footer"><a href="/docs" target="_blank" rel="noreferrer">API 文档</a></div>
+  </aside>
+  <main>
+    <header class="chat-header">
+      <div><p class="eyebrow">对话</p><h1 id="chat-title">开始新会话</h1></div>
+      <div class="chat-actions">
+        <button id="sign-out" class="text-button" hidden>退出工作区</button>
+        <button id="toggle-documents" class="secondary" aria-expanded="true" aria-controls="documents-panel">知识库</button>
+      </div>
+    </header>
+    <div id="chat-error" class="error chat-error" role="alert" hidden></div>
+    <div id="messages" class="messages" aria-label="聊天记录" aria-busy="false">
+      <section id="welcome" class="welcome">
+        <h2>今天想了解什么？</h2>
+        <p>直接提问，或上传资料后让 Agent 查找依据。</p>
+        <div class="suggestions">
+          <button data-prompt="请计算 (120 + 80) * 0.35">计算一个表达式</button>
+          <button data-prompt="现在北京时间几点？">查询北京时间</button>
+          <button data-prompt="请根据知识库资料回答，并引用来源。">从资料中找答案</button>
+        </div>
+      </section>
+    </div>
+    <form id="composer" class="composer">
+      <label for="message">发送消息</label>
+      <textarea id="message" rows="3" maxlength="4000" placeholder="输入你的问题…" required></textarea>
+      <div class="composer-footer">
+        <span id="chat-status" role="status" aria-live="polite">Enter 发送 · Shift + Enter 换行</span>
+        <button id="send" class="primary" type="submit">发送</button>
+      </div>
+    </form>
+  </main>
+  <aside id="documents-panel" class="documents-panel" aria-label="知识库资料">
+    <div class="section-heading"><h2>知识库</h2><button id="refresh-documents" class="text-button">刷新</button><button id="close-documents" class="text-button panel-close">关闭</button></div>
+    <p class="muted">当前工作区的所有会话均可检索这些资料。</p>
+    <form id="upload-form" class="upload">
+      <label for="document-file">上传资料</label>
+      <input id="document-file" type="file" accept=".txt,.md,.pdf" required>
+      <p class="file-hint">TXT / Markdown / 文本型 PDF<br>每次 1 份，最大 5 MiB</p>
+      <button id="upload" class="primary" type="submit">上传并索引</button>
+    </form>
+    <p id="upload-status" role="status" aria-live="polite"></p>
+    <p id="document-error" class="error" role="alert" hidden></p>
+    <div id="documents" aria-label="文档列表"></div>
+  </aside>
+  <dialog id="source-dialog">
+    <div class="section-heading"><h2 id="source-title">引用来源</h2><button id="close-source" class="secondary">关闭</button></div>
+    <p id="source-location" class="muted"></p>
+    <p id="source-content" class="source-content"></p>
+    <button id="retry-source" class="secondary" hidden>重试加载来源</button>
+  </dialog>
+  <dialog id="access-dialog" aria-labelledby="access-title">
+    <form id="access-form">
+      <h2 id="access-title">访问工作区</h2>
+      <label for="access-key">工作区访问密钥</label>
+      <input id="access-key" type="password" autocomplete="off" required maxlength="128">
+      <p id="access-error" class="error" role="alert" hidden></p>
+      <button id="sign-in" class="primary" type="submit">进入工作区</button>
+    </form>
+  </dialog>
+</body>
+</html>

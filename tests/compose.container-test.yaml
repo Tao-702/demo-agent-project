@@ -1,0 +1,35 @@
+# Only used with a unique test project and generated credentials by container_smoke.py.
+services:
+  api:
+    restart: "no"
+    environment:
+      LLM_API_KEY: container-test-only
+      LLM_BASE_URL: http://mockllm:9000/v1
+      LLM_MODEL: container-mock
+      QDRANT_API_KEY: ""
+      AGENT_ACCESS_MODE: protected
+      AGENT_ACCESS_KEYS: ${AGENT_ACCESS_KEYS:?Use the isolated smoke script}
+    volumes: !override
+      - ${CONTAINER_TEST_DATA:?Test data path required}:/app/data/documents
+      - ./data/models:/app/data/models:ro
+    depends_on:
+      mockllm:
+        condition: service_healthy
+  mysql:
+    ports: !override []
+  qdrant:
+    ports: !override []
+  mockllm:
+    image: agent-project-api:local
+    command: [python, /test/container_mock_llm.py]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/health', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+    volumes:
+      - ./tests/container_mock_llm.py:/test/container_mock_llm.py:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]

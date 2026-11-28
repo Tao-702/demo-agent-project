@@ -1,0 +1,9 @@
+# Explicit opt-in for hosts without an NVIDIA GPU; does not change the model/index.
+services:
+  api:
+    environment:
+      EMBEDDING_DEVICE: cpu
+    deploy:
+      resources:
+        reservations:
+          devices: !reset []

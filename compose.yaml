@@ -1,0 +1,80 @@
+services:
+  api:
+    build: .
+    image: agent-project-api:local
+    init: true
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    ports:
+      - "127.0.0.1:${API_PORT:-8002}:8000"
+    environment:
+      DATABASE_HOST: mysql
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?Configure MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER:?Configure MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Configure MYSQL_PASSWORD}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.deepseek.com}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-small-zh-v1.5}
+      EMBEDDING_MODEL_VERSION: ${EMBEDDING_MODEL_VERSION:-7999e1d3359715c523056ef9478215996d62a620}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-512}
+      EMBEDDING_DEVICE: ${EMBEDDING_DEVICE:-cuda}
+      KNOWLEDGE_SCORE_THRESHOLD: ${KNOWLEDGE_SCORE_THRESHOLD:-0.3}
+      LLM_INPUT_PRICE_PER_MILLION: ${LLM_INPUT_PRICE_PER_MILLION:-}
+      LLM_OUTPUT_PRICE_PER_MILLION: ${LLM_OUTPUT_PRICE_PER_MILLION:-}
+      AGENT_ACCESS_MODE: ${AGENT_ACCESS_MODE:-local}
+      AGENT_ACCESS_KEYS: ${AGENT_ACCESS_KEYS:-}
+      AGENT_REQUESTS_PER_MINUTE: ${AGENT_REQUESTS_PER_MINUTE:-120}
+      AGENT_CHAT_CONCURRENCY: ${AGENT_CHAT_CONCURRENCY:-4}
+    volumes:
+      - ./data/documents:/app/data/documents
+      - ./data/models:/app/data/models:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+  qdrant:
+    image: qdrant/qdrant:v1.20.0
+    ports:
+      - "127.0.0.1:${QDRANT_PORT:-6333}:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?Configure MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER:?Configure MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Configure MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Configure MYSQL_ROOT_PASSWORD}
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3307}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+volumes:
+  qdrant_data:
+  mysql_data:

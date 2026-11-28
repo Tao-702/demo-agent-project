@@ -1,0 +1,14 @@
+# Allow only source/build inputs. Secrets, local models, VCS and virtualenv never enter context.
+**
+!Dockerfile
+!.dockerignore
+!pyproject.toml
+!uv.lock
+!README.md
+!alembic.ini
+!src/
+!src/**
+!migrations/
+!migrations/**
+**/__pycache__/
+**/*.pyc
